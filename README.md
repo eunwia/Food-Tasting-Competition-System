@@ -62,7 +62,10 @@
 
 <div>
 
-![Java](https://img.shields.io/badge/Java-1a6b45?style=for-the-badge&logo=openjdk&logoColor=ffffff)
+![C#](https://img.shields.io/badge/C%23-1a6b45?style=for-the-badge&logo=csharp&logoColor=ffffff)
+![HTML5](https://img.shields.io/badge/HTML5-2a9060?style=for-the-badge&logo=html5&logoColor=ffffff)
+![CSS3](https://img.shields.io/badge/CSS3-3db87a?style=for-the-badge&logo=css3&logoColor=ffffff)
+![JavaScript](https://img.shields.io/badge/JavaScript-1a6b45?style=for-the-badge&logo=javascript&logoColor=ffffff)
 
 </div>
 
