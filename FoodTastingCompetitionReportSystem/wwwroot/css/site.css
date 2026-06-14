@@ -1,0 +1,583 @@
+/* ============================================================
+   Food Tasting Competition Report System
+   Style: Windows desktop app aesthetic (matching wireframe)
+   ============================================================ */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #c0c0c0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 13px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* ── Main Window ─────────────────────────────────────────── */
+.app-window {
+    width: 820px;
+    min-height: 560px;
+    background: #f0f0f0;
+    border: 2px solid #888;
+    border-radius: 4px;
+    box-shadow: 4px 4px 10px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── Title Bar ───────────────────────────────────────────── */
+.title-bar {
+    background: white;
+    color: black;
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid #888;
+    border-bottom: none;
+    border-radius: 2px 2px 0 0;
+    font-size: 12px;
+    font-weight: bold;
+    user-select: none;
+}
+
+.title-bar-controls {
+    display: flex;
+    gap: 4px;
+}
+
+.tbtn {
+    background: #d0d0d0;
+    color: #333;
+    width: 18px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    cursor: pointer;
+    border: 1px outset #aaa;
+}
+
+    .tbtn.close-btn:hover {
+        background: #cc0000;
+        color: white;
+    }
+
+/* ── Tab Navigation ──────────────────────────────────────── */
+.tab-nav {
+    display: flex;
+    background: #e0e0e0;
+    border-bottom: 2px solid #888;
+    padding: 4px 8px 0;
+    gap: 2px;
+}
+
+.tab-btn {
+    padding: 5px 14px;
+    border: 1px solid #aaa;
+    border-bottom: none;
+    background: #d4d0c8;
+    color: #333;
+    text-decoration: none;
+    font-size: 12px;
+    border-radius: 3px 3px 0 0;
+    cursor: pointer;
+    transition: background 0.1s;
+}
+
+    .tab-btn:hover {
+        background: #e8e8e8;
+    }
+
+.tab-active {
+    background: #add8e6 !important; /* Light blue */
+    font-weight: bold;
+    color: yellow !important;
+    border-bottom: 2px solid #add8e6;
+    margin-bottom: -2px;
+    position: relative;
+    z-index: 1;
+}
+
+/* ── Page Content ────────────────────────────────────────── */
+.page-content {
+    padding: 12px;
+    flex: 1;
+}
+
+.screen-panel {
+    padding: 8px;
+}
+
+/* ── Form Rows ───────────────────────────────────────────── */
+.form-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.align-center {
+    align-items: center;
+}
+
+.field-label {
+    font-size: 12px;
+    white-space: nowrap;
+    min-width: 120px;
+}
+
+.field-value {
+    font-size: 12px;
+}
+
+.ml-10 {
+    margin-left: 10px;
+}
+
+.ml-20 {
+    margin-left: 20px;
+}
+
+.inline-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* ── Form Controls ───────────────────────────────────────── */
+.filepath-box {
+    width: 300px;
+    padding: 3px 6px;
+    border: 1px inset #aaa;
+    background: white;
+    font-size: 12px;
+}
+
+.dropdown {
+    padding: 3px 24px 3px 6px; /* Extra right padding for custom arrow */
+    border: 1px inset #aaa;
+    background: white;
+    font-size: 12px;
+    min-width: 160px;
+    color: black;
+    appearance: none; /* Remove default arrow */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    /* Custom blue arrow (SVG) */
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='blue' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 6px center;
+    background-size: 12px;
+}
+
+.dropdown-wide {
+    min-width: 260px;
+}
+
+.score-input {
+    width: 90px;
+    padding: 3px 6px;
+    border: 1px inset #aaa;
+    background: white;
+    font-size: 12px;
+    text-align: right;
+}
+
+/* ── Buttons ─────────────────────────────────────────────── */
+.btn-action {
+    padding: 4px 12px;
+    border: 1px solid #aaa;
+    background: white;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: none !important;
+}
+
+    .btn-action:hover {
+        background: #f8f8f8;
+    }
+
+    .btn-action:active {
+        background: #eee;
+    }
+
+.btn-primary {
+    background: white;
+    font-weight: bold;
+}
+
+.btn-compute {
+    width: 100%;
+    margin-top: 12px;
+}
+
+.btn-group-right {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+}
+
+/* ── Message Boxes ───────────────────────────────────────── */
+.message-box {
+    padding: 6px 12px;
+    margin: 6px 0;
+    border: 1px solid;
+    font-size: 12px;
+}
+
+.msg-success {
+    background: #dff0d8;
+    border-color: #3c763d;
+    color: #3c763d;
+}
+
+.msg-error {
+    background: #f2dede;
+    border-color: #a94442;
+    color: #a94442;
+}
+
+/* ── Results Table ───────────────────────────────────────── */
+.results-table-wrapper {
+    overflow-x: auto;
+    margin-top: 8px;
+    border: 1px solid #aaa;
+}
+
+.results-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+    .results-table th {
+        background: white;
+        border: 1px solid #999;
+        padding: 4px 8px;
+        text-align: left;
+        font-weight: bold;
+    }
+
+    .results-table td {
+        border: 1px solid #bbb;
+        padding: 4px 8px;
+    }
+
+    .results-table tr:nth-child(even) {
+        background: #f8f8f8;
+    }
+
+    .results-table tr:hover {
+        background: #d0e8ff;
+    }
+
+.placeholder-row td {
+    color: #aaa;
+}
+
+/* ── Inner table (Organizers / Scoring) ──────────────────── */
+.inner-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+    .inner-table th {
+        background: #d4d0c8;
+        border: 1px solid #999;
+        padding: 3px 8px;
+        text-align: left;
+    }
+
+    .inner-table td {
+        border: 1px solid #bbb;
+        padding: 3px 8px;
+    }
+
+/* ── Organizers Screen ───────────────────────────────────── */
+.two-col-layout {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.left-col {
+    flex: 1;
+}
+
+.right-col {
+    width: 260px;
+    min-width: 220px;
+}
+
+.profile-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.profile-pic-box {
+    width: 70px;
+    height: 70px;
+    border: 2px inset #aaa;
+    background: #e0e0e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.profile-pic {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-pic-placeholder {
+    font-size: 36px;
+    color: #999;
+}
+
+.flag-box {
+    width: 48px;
+    height: 36px;
+    border: 1px solid #aaa;
+    overflow: hidden;
+}
+
+.country-flag {
+    width: 48px;
+    height: 36px;
+    object-fit: cover;
+}
+
+.flag-sm {
+    width: 24px;
+    height: 18px;
+    object-fit: cover;
+    vertical-align: middle;
+    margin-right: 4px;
+}
+
+.section-header {
+    font-weight: bold;
+    font-size: 12px;
+    border-bottom: 1px solid #aaa;
+    margin: 8px 0 4px;
+    padding-bottom: 2px;
+}
+
+.overall-summary {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.8;
+    border: 1px solid #bbb;
+    padding: 6px 10px;
+    background: #fafafa;
+}
+
+.rank-cell {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.total-votes {
+    margin-top: 10px;
+    font-size: 12px;
+}
+
+/* ── Certificate Layout (Organizers Screen) ─────────────── */
+.certificate-container {
+    background: white;
+    border: 10px double #003087;
+    padding: 30px;
+    margin: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    position: relative;
+    min-height: 700px;
+}
+
+.certificate-header {
+    text-align: center;
+    border-bottom: 2px solid #003087;
+    margin-bottom: 25px;
+    padding-bottom: 10px;
+}
+
+.cert-title {
+    font-size: 24px;
+    color: #003087;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.cert-subtitle {
+    font-size: 14px;
+    color: #666;
+    margin-top: 5px;
+}
+
+.cert-body {
+    display: flex;
+    gap: 30px;
+}
+
+.cert-profile-section {
+    width: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.cert-photo-frame {
+    width: 150px;
+    height: 150px;
+    border: 3px solid #003087;
+    padding: 5px;
+    background: white;
+}
+
+.cert-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cert-info-grid {
+    flex: 1;
+}
+
+.cert-info-row {
+    display: flex;
+    margin-bottom: 12px;
+    border-bottom: 1px dotted #ccc;
+    padding-bottom: 4px;
+}
+
+.cert-info-label {
+    font-weight: bold;
+    width: 150px;
+    color: #003087;
+}
+
+.cert-info-value {
+    flex: 1;
+    font-size: 14px;
+}
+
+.cert-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.cert-table th {
+    background: #003087;
+    color: white;
+    padding: 8px;
+    text-align: left;
+    font-size: 12px;
+}
+
+.cert-table td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    font-size: 12px;
+}
+
+.cert-summary-box {
+    margin-top: 25px;
+    background: #f9f9f9;
+    border: 1px solid #003087;
+    padding: 15px;
+}
+
+.cert-rank-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+}
+
+.cert-rank-label {
+    font-weight: bold;
+}
+
+.cert-rank-value {
+    color: #003087;
+    font-weight: bold;
+}
+
+@media print {
+    body { background: white; padding: 0; }
+    .app-window { border: none; box-shadow: none; width: 100%; }
+    .title-bar, .tab-nav, .participant-selector-form { display: none !important; }
+    .certificate-container { border: 5px solid #003087; margin: 0; }
+}
+
+/* ── Test Judge Scoring ──────────────────────────────────── */
+.tjs-layout {
+    padding: 4px;
+}
+
+.tjs-grid {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.tjs-col {
+    flex: 1;
+}
+
+.result-col {
+    max-width: 220px;
+}
+
+.weighted-result-box {
+    border: 1px inset #aaa;
+    background: white;
+    padding: 8px;
+    min-height: 40px;
+    text-align: center;
+}
+
+.weighted-score-display {
+    font-size: 22px;
+    color: #003087;
+    margin-top: 4px;
+}
+
+    .weighted-score-display .placeholder {
+        font-size: 18px;
+        color: #aaa;
+    }
+
+.formula-box {
+    margin-top: 16px;
+    background: #fffde7;
+    border: 1px solid #ccc;
+    padding: 8px 12px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.divider {
+    border: none;
+    border-top: 1px solid #ccc;
+    margin: 14px 0;
+}

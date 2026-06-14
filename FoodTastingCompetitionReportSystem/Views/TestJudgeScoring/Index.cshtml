@@ -1,0 +1,112 @@
+﻿@model FoodTastingCompetitionReportSystem.Models.TestJudgeScoringViewModel
+@{
+    ViewData["Title"] = "Test Judge Scoring";
+}
+
+<div class="screen-panel">
+    <div class="tjs-layout">
+
+        <!-- ── INPUT SECTION ──────────────────────────────── -->
+        <form asp-action="Compute" asp-controller="TestJudgeScoring" method="post" id="computeForm">
+            @Html.AntiForgeryToken()
+
+            <div class="tjs-grid">
+
+                <!-- Weights column -->
+                <div class="tjs-col">
+                    <div class="section-header">Component Weights</div>
+                    <div class="form-row">
+                        <label class="field-label">Wt (Taste):</label>
+                        <input type="number" name="Wt" class="score-input"
+                               value="@Model.Wt.ToString("F2")" step="0.01" min="0" />
+                    </div>
+                    <div class="form-row">
+                        <label class="field-label">Wc (Creativity):</label>
+                        <input type="number" name="Wc" class="score-input"
+                               value="@Model.Wc.ToString("F2")" step="0.01" min="0" />
+                    </div>
+                    <div class="form-row">
+                        <label class="field-label">Wp (Presentation):</label>
+                        <input type="number" name="Wp" class="score-input"
+                               value="@Model.Wp.ToString("F2")" step="0.01" min="0" />
+                    </div>
+                </div>
+
+                <!-- Scores column -->
+                <div class="tjs-col">
+                    <div class="section-header">Component Scores</div>
+                    <div class="form-row">
+                        <label class="field-label">Taste Score:</label>
+                        <input type="number" name="TasteScore" class="score-input"
+                               value="@Model.TasteScore.ToString("F2")" step="0.01" min="0" />
+                    </div>
+                    <div class="form-row">
+                        <label class="field-label">Creativity Score:</label>
+                        <input type="number" name="CreativityScore" class="score-input"
+                               value="@Model.CreativityScore.ToString("F2")" step="0.01" min="0" />
+                    </div>
+                    <div class="form-row">
+                        <label class="field-label">Presentation Score:</label>
+                        <input type="number" name="PresentationScore" class="score-input"
+                               value="@Model.PresentationScore.ToString("F2")" step="0.01" min="0" />
+                    </div>
+                </div>
+
+                <!-- Result column -->
+                <div class="tjs-col result-col">
+                    <div class="section-header">Result</div>
+                    <div class="weighted-result-box">
+                        <label class="field-label">Computed Weighted Score:</label>
+                        <div class="weighted-score-display">
+                            @if (Model.WeightedScore.HasValue)
+                            {
+                                <strong>@Model.WeightedScore.Value.ToString("F2")</strong>
+                            }
+                            else
+                            {
+                                <span class="placeholder">—</span>
+                            }
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-action btn-primary btn-compute">
+                        Compute
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden fields to persist selected score ID -->
+            <input type="hidden" name="SelectedScoreID" value="@Model.SelectedScoreID" />
+        </form>
+
+        <hr class="divider" />
+
+        <!-- ── LOAD EXISTING RECORD ───────────────────────── -->
+        <form asp-action="LoadRecord" asp-controller="TestJudgeScoring" method="post">
+            @Html.AntiForgeryToken()
+            <div class="form-row">
+                <label class="field-label">Load Existing Score Record:</label>
+                <select name="scoreID" class="dropdown dropdown-wide">
+                    <option value="">-- Select a record --</option>
+                    @foreach (var rec in Model.ScoreRecords)
+                    {
+                        <option value="@rec.ScoreID"
+                                selected="@(Model.SelectedScoreID == rec.ScoreID)">
+                            @rec.DisplayLabel
+                        </option>
+                    }
+                </select>
+                <button type="submit" class="btn-action">Load</button>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.LoadMessage))
+            {
+                <div class="message-box msg-success">@Model.LoadMessage</div>
+            }
+        </form>
+
+        <!-- Formula reminder -->
+        <div class="formula-box">
+            <strong>Formula:</strong>
+            W = (Wt × Taste + Wc × Creativity + Wp × Presentation) / n
+        </div>
+    </div>
+</div>

@@ -1,0 +1,252 @@
+@model FoodTastingCompetitionReportSystem.Models.OrganizersScreenViewModel
+@{
+    ViewData["Title"] = "Organizers Screen";
+    var s = Model.Summary;
+
+    string genderIcon = "bearIcon.png";
+    if (s != null)
+    {
+        if (string.Equals(s.Gender, "Male", StringComparison.OrdinalIgnoreCase) || 
+            string.Equals(s.Gender, "Boy", StringComparison.OrdinalIgnoreCase))
+        {
+            genderIcon = "boy_icon.png";
+        }
+        else if (string.Equals(s.Gender, "Female", StringComparison.OrdinalIgnoreCase) || 
+                 string.Equals(s.Gender, "Girl", StringComparison.OrdinalIgnoreCase))
+        {
+            genderIcon = "girl_icon.png";
+        }
+    }
+}
+
+<div class="screen-panel">
+    <!-- Participant Selector (Always visible, but hidden during print) -->
+    <div class="participant-selector-form no-print" style="margin-bottom: 20px;">
+        <form asp-action="LoadParticipant" asp-controller="OrganizersScreen" method="post" id="participantForm">
+            @Html.AntiForgeryToken()
+            <div class="form-row">
+                <label class="field-label">Select Participant:</label>
+                <select name="partID" class="dropdown dropdown-wide" onchange="this.form.submit()">
+                    @if (!Model.Participants.Any())
+                    {
+                        <option value="">-- No Participants --</option>
+                    }
+                    @foreach (var p in Model.Participants)
+                    {
+                        <option value="@p.PartID" selected="@(Model.SelectedPartID == p.PartID)">
+                            @p.Name
+                        </option>
+                    }
+                </select>
+                @if (s != null)
+                {
+                    <button type="button" class="btn-action" id="toggleCertBtn" style="margin-left: 10px;">View Certificate</button>
+                    <button type="button" class="btn-action no-print" id="printCertBtn" onclick="window.print()" style="margin-left: 10px; display: none;">Print Certificate</button>
+                }
+            </div>
+        </form>
+    </div>
+
+    @if (s != null)
+    {
+        <!-- ── INITIAL DATA DESIGN (Visible by default) ──────────────── -->
+        <div id="initialDesign" class="no-print">
+            <div style="display: flex; gap: 20px; align-items: flex-start; margin-bottom: 20px;">
+                <!-- Left: Gender Icon and Flag -->
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                        <img src="~/images/@genderIcon" alt="Gender Icon" style="width: 100%; height: 100%; object-fit: contain;" />
+                    </div>
+                    <div class="flag-box">
+                        @if (!string.IsNullOrEmpty(s.FlagISOCode))
+                        {
+                            <img src="https://flagcdn.com/48x36/@(s.FlagISOCode.ToLower()).png" alt="Flag" class="country-flag" />
+                        }
+                    </div>
+                </div>
+
+                <!-- Right: Profile Info -->
+                <div style="flex: 1; padding-top: 5px;">
+                    <div class="form-row">
+                        <label class="field-label" style="min-width: 110px;">Participant's Name:</label>
+                        <span class="field-value" style="font-weight: bold; font-size: 14px;">@s.Name</span>
+                    </div>
+                    <div class="form-row">
+                        <label class="field-label" style="min-width: 110px;">Date of Birth:</label>
+                        <span class="field-value" style="font-weight: bold;">@s.DateOfBirth</span>
+                    </div>
+                    <div class="form-row">
+                        <label class="field-label" style="min-width: 110px;">Gender:</label>
+                        <span class="field-value" style="font-weight: bold;">@s.Gender</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="two-col-layout" style="gap: 30px;">
+                <div class="left-col">
+                    <div class="section-header">Participant's Score and Rank</div>
+                    <table class="inner-table">
+                        <thead>
+                            <tr>
+                                <th>Round Number</th>
+                                <th>Score</th>
+                                <th>Rank</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var rs in s.RoundScores)
+                            {
+                                <tr>
+                                    <td>@rs.RoundNumber</td>
+                                    <td>@rs.Score.ToString("F2")</td>
+                                    <td>@rs.Rank</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <div class="overall-summary">
+                        <div>Total Score: <span style="font-weight: bold;">@s.TotalScore.ToString("F2")</span></div>
+                        <div>Overall Rank: <span style="font-weight: bold;">@s.OverallRank</span></div>
+                        <div>Overall Rank within Country: <span style="font-weight: bold;">@s.OverallRankInCountry</span></div>
+                        <div>Overall Rank within Gender @s.Gender: <span style="font-weight: bold;">@s.OverallRankInGender</span></div>
+                    </div>
+                </div>
+
+                <div class="right-col">
+                    <div class="section-header">Rank for Public All Vote Only Rounds</div>
+                    @if (s.VoteRanks.Any())
+                    {
+                        <table class="inner-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>No of Public Votes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var vr in s.VoteRanks.Take(3))
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="rank-cell">
+                                                @if (!string.IsNullOrEmpty(vr.FlagISOCode))
+                                                {
+                                                    <img src="https://flagcdn.com/24x18/@(vr.FlagISOCode.ToLower()).png" alt="Flag" class="flag-sm" />
+                                                }
+                                                <span>Rank @vr.Rank</span>
+                                            </div>
+                                        </td>
+                                        <td>@vr.NoOfVotes</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="no-data-msg">No vote-only round data.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- ── CERTIFICATE DESIGN (Hidden by default) ────────────────── -->
+        <div id="certificateDesign" style="display: none;">
+            <div class="certificate-container">
+                <div class="certificate-header">
+                    <div class="cert-title">Personal Summary Certificate</div>
+                    <div class="cert-subtitle">Food Tasting Competition Report System</div>
+                </div>
+
+                <div class="cert-body">
+                    <div class="cert-profile-section">
+                        <div class="cert-photo-frame">
+                            @if (!string.IsNullOrEmpty(s.PhotoPath))
+                            {
+                                <img src="@s.PhotoPath" alt="Profile" class="cert-photo" />
+                            }
+                            else
+                            {
+                                <img src="~/images/@genderIcon" alt="Gender Icon" class="cert-photo" style="object-fit: contain;" />
+                            }
+                        </div>
+                        @if (!string.IsNullOrEmpty(s.FlagISOCode))
+                        {
+                            <div class="flag-box" style="margin-top: 10px; border: 1px solid #003087;">
+                                <img src="https://flagcdn.com/48x36/@(s.FlagISOCode.ToLower()).png" alt="Flag" style="width: 100%; height: 100%;" />
+                            </div>
+                        }
+                    </div>
+
+                    <div class="cert-info-grid">
+                        <div class="cert-info-row"><span class="cert-info-label">Participant Name:</span><span class="cert-info-value" style="font-size: 18px; font-weight: bold;">@s.Name</span></div>
+                        <div class="cert-info-row"><span class="cert-info-label">Date of Birth:</span><span class="cert-info-value">@s.DateOfBirth</span></div>
+                        <div class="cert-info-row"><span class="cert-info-label">Gender:</span><span class="cert-info-value">@s.Gender</span></div>
+                        <div class="cert-info-row"><span class="cert-info-label">Country:</span><span class="cert-info-value">@s.Country</span></div>
+
+                        <div class="section-header" style="margin-top: 20px;">Round Performance Breakdown</div>
+                        <table class="cert-table">
+                            <thead>
+                                <tr><th>Round Number</th><th>Final Score</th><th>Round Rank</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var rs in s.RoundScores)
+                                {
+                                    <tr><td>Round @rs.RoundNumber</td><td>@rs.Score.ToString("F2")</td><td>Rank @rs.Rank</td></tr>
+                                }
+                            </tbody>
+                        </table>
+
+                        <div class="cert-summary-box">
+                            <div class="cert-rank-item" style="border-bottom: 2px solid #003087; margin-bottom: 10px; padding-bottom: 5px;">
+                                <span class="cert-rank-label">Total Accumulated Score:</span>
+                                <span class="cert-rank-value">@s.TotalScore.ToString("F2")</span>
+                            </div>
+                            <div class="cert-rank-item"><span class="cert-rank-label">Overall Competition Rank:</span><span class="cert-rank-value">Rank @s.OverallRank</span></div>
+                            <div class="cert-rank-item"><span class="cert-rank-label">Rank within @s.Country:</span><span class="cert-rank-value">Rank @s.OverallRankInCountry</span></div>
+                            <div class="cert-rank-item"><span class="cert-rank-label">Rank within Gender (@s.Gender):</span><span class="cert-rank-value">Rank @s.OverallRankInGender</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 40px; text-align: right; font-style: italic; color: #999;">Generated on @DateTime.Now.ToString("dd MMMM yyyy")</div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        const toggleBtn = document.getElementById('toggleCertBtn');
+        const printBtn = document.getElementById('printCertBtn');
+        const initialView = document.getElementById('initialDesign');
+        const certView = document.getElementById('certificateDesign');
+
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', function() {
+                if (certView.style.display === 'none') {
+                    // Show Certificate
+                    certView.style.display = 'block';
+                    initialView.style.display = 'none';
+                    toggleBtn.textContent = 'Back to Summary';
+                    printBtn.style.display = 'inline-block';
+                } else {
+                    // Show Initial Design
+                    certView.style.display = 'none';
+                    initialView.style.display = 'block';
+                    toggleBtn.textContent = 'View Certificate';
+                    printBtn.style.display = 'none';
+                }
+            });
+        }
+    </script>
+    
+    <style>
+        @@media print {
+            .no-print { display: none !important; }
+            #certificateDesign { display: block !important; }
+            body { background: white; padding: 0; }
+            .app-window { border: none; box-shadow: none; width: 100%; }
+        }
+    </style>
+}

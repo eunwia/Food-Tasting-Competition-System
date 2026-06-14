@@ -1,0 +1,188 @@
+﻿@model FoodTastingCompetitionReportSystem.Models.JudgingScreenViewModel
+@{
+    ViewData["Title"] = "Judging Screen";
+    var roundTypes = new[]
+    {
+        "All Judge Only Rounds",
+        "All Vote Only Rounds",
+        "All 2 in 1 Only Rounds",
+        "All Rounds"
+    };
+}
+
+<div class="screen-panel">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div style="flex: 1;">
+            <!-- Row 1: Data File to Import -->
+            <div class="form-row">
+                <label class="field-label" style="min-width: 105px;">Data File to Import:</label>
+                <form asp-action="Import" asp-controller="JudgingScreen" method="post"
+                      enctype="multipart/form-data" id="importForm" class="inline-form">
+                    @Html.AntiForgeryToken()
+                    <input type="text" class="filepath-box" id="filePathDisplay"
+                           value="@Model.DataFilePath" readonly placeholder="—" style="width: 350px;" />
+                    <input type="file" id="fileInput" name="dataFile"
+                           accept=".json" style="display:none"
+                           onchange="updateFilePath(this)" />
+                </form>
+                <button class="btn-action" onclick="document.getElementById('fileInput').click()">Browse</button>
+            </div>
+
+            <!-- Row 2: Round Type, Round -->
+            <form asp-action="GenerateResult" asp-controller="JudgingScreen"
+                  method="post" id="generateForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="dataFilePath" value="@Model.DataFilePath" />
+
+                <div class="form-row align-center">
+                    <label class="field-label" style="min-width: 105px;">Round Type:</label>
+                    <select name="roundType" id="roundType" class="dropdown"
+                            onchange="populateRounds()" style="min-width: 160px;">
+                        @foreach (var rt in roundTypes)
+                        {
+                            <option value="@rt" selected="@(Model.SelectedRoundType == rt)">@rt</option>
+                        }
+                    </select>
+
+                    <label class="field-label ml-20" style="min-width: 40px;">Round:</label>
+                    <select name="roundID" id="roundSelect" class="dropdown" style="min-width: 150px;">
+                        <option value="">All Relevant Rounds</option>
+                        @foreach (var r in Model.Rounds)
+                        {
+                            <option value="@r.RoundID"
+                                    data-type="@r.RoundType"
+                                    selected="@(Model.SelectedRoundID == r.RoundID)">
+                                @r.Description
+                            </option>
+                        }
+                    </select>
+                </div>
+            </form>
+
+            <!-- Total Rounds Label -->
+            <div class="form-row" style="margin-top: 5px;">
+                <span class="field-label" style="min-width: 105px;">Total Round(s):</span>
+                <span class="field-value" style="font-weight: bold;">@(Model.TotalRounds > 0 ? Model.TotalRounds.ToString() : "XXXXX")</span>
+            </div>
+        </div>
+
+        <!-- Vertical Button Group on Right -->
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-left: 20px;">
+            <button type="button" class="btn-action" style="width: 120px;" onclick="document.getElementById('importForm').submit()">Import</button>
+            <button type="button" class="btn-action" id="clearImportBtn" style="width: 120px;">Clear Import</button>
+            <button type="button" class="btn-action btn-primary" style="width: 120px;" onclick="document.getElementById('generateForm').submit()">Generate Result</button>
+        </div>
+    </div>
+
+    <!-- Clear Import form -->
+    <form asp-action="ClearImport" asp-controller="JudgingScreen"
+          method="post" id="clearImportForm">
+        @Html.AntiForgeryToken()
+    </form>
+
+    <!-- Message Box -->
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="message-box @(Model.IsError ? "msg-error" : "msg-success")" style="margin: 5px 0;">
+            @Model.Message
+        </div>
+    }
+
+    <!-- Results Table -->
+    <div class="results-table-wrapper" style="margin-top: 10px;">
+        <table class="results-table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Score</th>
+                    <th>Part ID</th>
+                    <th>Name</th>
+                    <th>Country</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Results.Any())
+                {
+                    @foreach (var row in Model.Results)
+                    {
+                        <tr>
+                            <td>@row.Rank</td>
+                            <td>@row.Score.ToString("F2")</td>
+                            <td>@row.PartID</td>
+                            <td>@row.Name</td>
+                            <td>@row.Country</td>
+                            <td>@row.Age</td>
+                            <td>@row.Gender</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <!-- Placeholder rows like wireframe -->
+                    @for (int i = 1; i <= 3; i++)
+                    {
+                        <tr class="placeholder-row">
+                            <td>@i</td>
+                            <td>XX.XX</td>
+                            <td>XXX</td>
+                            <td>XXX</td>
+                            <td>XXX</td>
+                            <td>XX</td>
+                            <td>XXX</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Wire up Clear Import button
+    document.getElementById('clearImportBtn').addEventListener('click', function () {
+        if (confirm('This will clear all imported data. Continue?')) {
+            document.getElementById('clearImportForm').submit();
+        }
+    });
+
+    // Show selected file name in text box
+    function updateFilePath(input) {
+        if (input.files && input.files[0]) {
+            document.getElementById('filePathDisplay').value = input.files[0].name;
+        }
+    }
+
+    // Filter Round dropdown based on Round Type selection
+    function populateRounds() {
+        const roundType = document.getElementById('roundType').value;
+        const roundSelect = document.getElementById('roundSelect');
+        const options = roundSelect.querySelectorAll('option');
+
+        const typeMap = {
+            'All Judge Only Rounds':   'Judge',
+            'All Vote Only Rounds':    'Vote',
+            'All 2 in 1 Only Rounds':  '2in1',
+            'All Rounds':              null
+        };
+
+        const filterType = typeMap[roundType];
+
+        options.forEach(opt => {
+            if (opt.value === '') {
+                opt.style.display = '';  // always show "All Relevant Rounds"
+            } else {
+                opt.style.display = (!filterType || opt.dataset.type === filterType) ? '' : 'none';
+            }
+        });
+
+        // Reset to first visible option
+        roundSelect.value = '';
+    }
+
+    // Run on load to apply current filter
+    populateRounds();
+</script>
+}

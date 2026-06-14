@@ -1,0 +1,46 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Food Tasting Competition Report System</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-window">
+        <!-- Title Bar -->
+        <div class="title-bar">
+            <span class="title-bar-text">Food Tasting Competition Report System</span>
+            <div class="title-bar-controls">
+                <span class="tbtn">—</span>
+                <span class="tbtn">☐</span>
+                <span class="tbtn close-btn">✕</span>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <a asp-controller="JudgingScreen" asp-action="Index"
+               class="tab-btn @(ViewContext.RouteData.Values["controller"]?.ToString() == "JudgingScreen" ? "tab-active" : "")">
+                Judging Screen
+            </a>
+            <a asp-controller="OrganizersScreen" asp-action="Index"
+               class="tab-btn @(ViewContext.RouteData.Values["controller"]?.ToString() == "OrganizersScreen" ? "tab-active" : "")">
+                Organizers Screen
+            </a>
+            <a asp-controller="TestJudgeScoring" asp-action="Index"
+               class="tab-btn @(ViewContext.RouteData.Values["controller"]?.ToString() == "TestJudgeScoring" ? "tab-active" : "")">
+                Test Judge Scoring
+            </a>
+        </div>
+
+        <!-- Page Content -->
+        <div class="page-content">
+            @RenderBody()
+        </div>
+    </div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
